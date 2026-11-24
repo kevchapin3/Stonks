@@ -1,0 +1,419 @@
+<title>Daily Strength</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one narrow column like a training card; a full-screen coach view takes over during the routine. */
+:root {
+  --bg: #EDF1EE; --surface: #FFFFFF; --fg: #16211C; --muted: #52625A; --line: #CFD9D3;
+  --accent: #2C6A4D; --accent-ink: #FFFFFF; --brass: #9A6A17; --brass-soft: #F4EBDA; --accent-soft: #DDEBE3;
+  --warn: #A23B2A;
+  --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Atkinson Hyperlegible", Verdana, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1613; --surface: #17211C; --fg: #E6EEE9; --muted: #9DAEA5; --line: #2A3831;
+  --accent: #72C29A; --accent-ink: #0B1A12; --brass: #E3B15E; --brass-soft: #2B2416; --accent-soft: #1B3127;
+  --warn: #F08A76; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0F1613; --surface: #17211C; --fg: #E6EEE9; --muted: #9DAEA5; --line: #2A3831;
+  --accent: #72C29A; --accent-ink: #0B1A12; --brass: #E3B15E; --brass-soft: #2B2416; --accent-soft: #1B3127;
+  --warn: #F08A76; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 18px; line-height: 1.5; }
+.wrap { max-width: 680px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h1 { font-size: 3rem; text-transform: uppercase; }
+h2 { font-size: 1.9rem; text-transform: uppercase; }
+h3 { font-size: 1.55rem; }
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+
+header { display: grid; gap: 14px; }
+.date { color: var(--muted); font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.summary { display: flex; flex-wrap: wrap; gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; flex: 1 1 140px; }
+.stat b { font-family: var(--display); font-size: 2.2rem; display: block; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: .95rem; }
+.strip { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+.strip i { aspect-ratio: 1; border-radius: 4px; background: var(--line); max-width: 100%; }
+.strip i.part { background: var(--brass); opacity: .55; }
+.strip i.full { background: var(--accent); }
+.strip i.today { outline: 2px solid var(--fg); outline-offset: 1px; }
+.legend { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; }
+
+.start { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 12px; padding: 20px; font-family: var(--display);
+  font-size: 1.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; width: 100%; }
+.start small { display: block; font-family: var(--body); font-size: 1rem; text-transform: none; letter-spacing: 0; font-weight: 400; opacity: .9; }
+
+.note { background: var(--brass-soft); border-left: 4px solid var(--brass); padding: 14px 16px; border-radius: 4px; font-size: 1rem; }
+.note b { color: var(--fg); }
+
+section { display: grid; gap: 12px; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.sec-head span { color: var(--muted); font-size: 1rem; }
+.sec-strength h2 { color: var(--accent); }
+.sec-stretch h2 { color: var(--brass); }
+
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.item-row { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; padding: 14px 16px; }
+.check { width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--line); background: transparent; color: var(--accent-ink);
+  display: grid; place-items: center; padding: 0; }
+.check svg { width: 28px; height: 28px; opacity: 0; }
+.item.done .check { background: var(--accent); border-color: var(--accent); }
+.item.done .check svg { opacity: 1; }
+.item.done h3 { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.dose { color: var(--muted); font-size: 1rem; font-variant-numeric: tabular-nums; }
+details { border-top: 1px solid var(--line); }
+summary { padding: 12px 16px; color: var(--accent); font-weight: 700; font-size: 1rem; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: " +"; }
+details[open] summary::after { content: " –"; }
+.how { padding: 0 16px 16px; display: grid; gap: 12px; font-size: 1rem; }
+.how ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.mods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mods div { background: var(--bg); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.mods b { display: block; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.why { color: var(--muted); }
+@media (max-width: 460px) { .mods { grid-template-columns: 1fr; } h1 { font-size: 2.5rem; } }
+
+.foot { display: flex; flex-wrap: wrap; gap: 10px; }
+.ghost { background: transparent; border: 2px solid var(--line); color: var(--fg); border-radius: 10px; padding: 10px 16px; font-size: 1rem; }
+
+/* Coach view */
+.coach { position: fixed; inset: 0; background: var(--bg); z-index: 20; overflow-y: auto;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.coach-in { max-width: 620px; margin: 0 auto; display: grid; gap: 18px; }
+.coach-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.coach-top .step { font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: .95rem; }
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+.tag { display: inline-block; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; padding: 3px 10px; border-radius: 99px; }
+.tag.strength { background: var(--accent-soft); color: var(--accent); }
+.tag.stretch { background: var(--brass-soft); color: var(--brass); }
+.tag.rest { background: var(--line); color: var(--fg); }
+.coach h2 { font-size: 2.6rem; }
+.round { font-size: 1.3rem; font-weight: 700; }
+.big { font-family: var(--display); font-weight: 700; font-size: clamp(5rem, 28vw, 9rem); line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.big small { display: block; font-size: 1.4rem; font-family: var(--body); color: var(--muted); font-weight: 400; }
+.primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 12px; padding: 22px; font-family: var(--display); font-size: 2rem; font-weight: 700; text-transform: uppercase; width: 100%; }
+.coach-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.coach .how { padding: 0; }
+.cue { font-size: 1.15rem; }
+.done-panel { text-align: center; display: grid; gap: 16px; padding-top: 10vh; }
+.done-panel h2 { font-size: 3.2rem; color: var(--accent); }
+.toggle { display: flex; align-items: center; gap: 10px; font-size: 1rem; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+
+<div class="wrap" id="home">
+  <header>
+    <p class="date" id="today-label">Today</p>
+    <h1>Daily Strength</h1>
+    <p>Five strength moves and five stretches. About 20 minutes, no gym needed. Do it every day and tick each one off.</p>
+    <div class="summary">
+      <div class="stat"><b id="count">0 / 10</b><span>done today</span></div>
+      <div class="stat"><b id="streak">0</b><span>day streak (all 10)</span></div>
+      <div class="stat"><b id="total">0</b><span>full days, last 14</span></div>
+    </div>
+    <div class="strip" id="strip" aria-label="Last 14 days"></div>
+    <div class="legend"><span>2 weeks ago</span><span>Today</span></div>
+  </header>
+
+  <button class="start" id="start-btn">Start today's routine<small>Timers, sets and rest are counted for you</small></button>
+
+  <p class="note"><b>Before you begin:</b> march in place or walk around the house for 2 minutes to warm up. Do the strength moves first and stretch afterward, while the muscles are warm. Breathe out on the effort and never hold your breath. Mild muscle work is fine; sharp pain, dizziness or chest discomfort means stop. If you have a heart condition, joint replacement or recent surgery, check with your doctor first.</p>
+
+  <section class="sec-strength">
+    <div class="sec-head"><h2>Strength</h2><span>about 12 min</span></div>
+    <div id="list-strength" style="display:grid;gap:12px"></div>
+  </section>
+
+  <section class="sec-stretch">
+    <div class="sec-head"><h2>Stretch</h2><span>about 8 min</span></div>
+    <div id="list-stretch" style="display:grid;gap:12px"></div>
+  </section>
+
+  <p class="note"><b>Moving up:</b> when the last set feels easy for a full week, switch to the "Harder" version or add a little weight. A gallon jug of water weighs about 8 lb and works as a dumbbell for rows and carries.</p>
+
+  <div class="foot">
+    <label class="toggle"><input type="checkbox" id="sound" checked> Beep when timers finish</label>
+    <button class="ghost" id="reset-today">Clear today's ticks</button>
+  </div>
+</div>
+
+<div class="coach" id="coach" hidden role="dialog" aria-modal="true" aria-label="Guided routine">
+  <div class="coach-in" id="coach-in"></div>
+</div>
+
+<script>
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+const ITEMS = [
+  { id: 'sit-stand', group: 'strength', name: 'Chair Sit-to-Stand', kind: 'reps', sets: 2, reps: 10, sides: null, rest: 60,
+    why: 'Builds the legs and hips you use to get up from chairs, cars and the floor.',
+    steps: ['Sit near the front of a sturdy chair (no wheels), feet flat and hip-width apart.', 'Lean your chest slightly forward and stand all the way up, squeezing your seat at the top.', 'Sit back down slowly, taking about 3 seconds, and touch the seat lightly.'],
+    easier: 'Push off the armrests with your hands, or sit on a cushion to raise the seat.',
+    harder: 'Cross your arms, or hold a weight at your chest. Pause 2 seconds just above the seat.' },
+  { id: 'pushup', group: 'strength', name: 'Countertop Push-Up', kind: 'reps', sets: 2, reps: 10, sides: null, rest: 60,
+    why: 'Strengthens chest, shoulders and arms for pushing and for catching yourself in a fall.',
+    steps: ['Place hands on the edge of a kitchen counter, a little wider than your shoulders.', 'Walk your feet back until your body is a straight line from head to heels.', 'Bend your elbows to bring your chest toward the counter, then press back up.'],
+    easier: 'Do it against a wall instead of the counter.',
+    harder: 'Use a lower surface, such as a sturdy table or the third stair.' },
+  { id: 'row', group: 'strength', name: 'Supported One-Arm Row', kind: 'reps', sets: 2, reps: 10, sides: ['Right arm', 'Left arm'], rest: 45,
+    why: 'Works the upper back and improves posture, which balances out all the sitting and pushing.',
+    steps: ['Put your left hand on the counter or chair back, step back and lean forward with a flat back.', 'Hold a weight (dumbbell or gallon jug) in your right hand, arm hanging straight down.', 'Pull your elbow up past your ribs, squeeze your shoulder blade, then lower slowly. Switch arms.'],
+    easier: 'Use a half-full jug or a can of soup.',
+    harder: 'Use 15 to 25 lb and pause 1 second at the top.' },
+  { id: 'bridge', group: 'strength', name: 'Glute Bridge', kind: 'reps', sets: 2, reps: 12, sides: null, rest: 45,
+    why: 'Strengthens the hips and lower back, which protects the spine and helps walking speed.',
+    steps: ['Lie on your back on the floor or a firm bed, knees bent and feet flat.', 'Press through your heels and lift your hips until your body is straight from knees to shoulders.', 'Hold for 2 seconds, then lower slowly.'],
+    easier: 'Lift only part of the way up.',
+    harder: 'Hold 5 seconds at the top, or straighten one leg and lift on the other.' },
+  { id: 'carry', group: 'strength', name: "Farmer's Carry", kind: 'timed', sets: 2, secs: 40, sides: null, rest: 60,
+    why: 'Grip strength, posture and balance in one move. Grip strength is one of the best markers of healthy aging.',
+    steps: ['Hold a weight in each hand at your sides (dumbbells, jugs or full grocery bags).', 'Stand tall with shoulders back and down, eyes ahead.', 'Walk at a steady pace around the room or hallway until the timer ends. Set the weights down with a straight back by bending your knees.'],
+    easier: 'Use lighter weights, or carry one at a time and switch hands halfway.',
+    harder: 'Go heavier, or walk for 60 seconds.' },
+
+  { id: 'chest', group: 'stretch', name: 'Doorway Chest Stretch', kind: 'timed', sets: 2, secs: 30, sides: null, rest: 10,
+    why: 'Opens up the chest and front of the shoulders, which get tight from sitting and driving.',
+    steps: ['Stand in a doorway and place your forearms on the frame, elbows at shoulder height.', 'Step one foot forward and gently lean in until you feel a stretch across the chest.', 'Keep your shoulders down and breathe slowly.'],
+    easier: 'Use one arm at a time on the frame.',
+    harder: 'Raise the elbows a little higher on the frame.' },
+  { id: 'calf', group: 'stretch', name: 'Wall Calf Stretch', kind: 'timed', sets: 1, secs: 30, sides: ['Right leg', 'Left leg'], rest: 0,
+    why: 'Loose calves and ankles help balance and make stairs and walking easier.',
+    steps: ['Face a wall with both hands on it at shoulder height.', 'Step one foot back, keep that leg straight and press the heel into the floor.', 'Bend the front knee and lean toward the wall until you feel the stretch in the back calf.'],
+    easier: 'Take a shorter step back.',
+    harder: 'Take a longer step back, keeping the heel down.' },
+  { id: 'hipflex', group: 'stretch', name: 'Standing Hip Flexor Stretch', kind: 'timed', sets: 1, secs: 30, sides: ['Right hip', 'Left hip'], rest: 0,
+    why: 'Undoes the tight front of the hip that comes from sitting, which eases lower-back strain.',
+    steps: ['Hold a chair back or counter for balance and take a long step forward, like a lunge.', 'Tuck your tailbone under and squeeze the seat of the back leg.', 'Shift your hips slightly forward until you feel a stretch at the front of the back hip.'],
+    easier: 'Take a shorter step and keep the back knee slightly bent.',
+    harder: 'Raise the arm on the back-leg side overhead.' },
+  { id: 'hamstring', group: 'stretch', name: 'Seated Hamstring Stretch', kind: 'timed', sets: 1, secs: 30, sides: ['Right leg', 'Left leg'], rest: 0,
+    why: 'Flexible hamstrings make it easier to bend, tie shoes and lift safely.',
+    steps: ['Sit near the front edge of a sturdy chair.', 'Straighten one leg out in front with the heel on the floor and toes up.', 'Keep your back straight and lean forward from the hips until you feel a stretch behind the thigh.'],
+    easier: 'Keep a slight bend in the knee.',
+    harder: 'Rest the heel on a low stool.' },
+  { id: 'twist', group: 'stretch', name: 'Seated Trunk Twist', kind: 'timed', sets: 1, secs: 30, sides: ['To the right', 'To the left'], rest: 0,
+    why: 'Keeps the spine able to turn, which you need for looking over your shoulder and reaching.',
+    steps: ['Sit tall in a chair with feet flat.', 'Place your left hand on your right knee and your right hand on the chair back.', 'Breathe in to sit tall, then breathe out and gently turn your chest and head to the right.'],
+    easier: 'Turn only as far as is comfortable.',
+    harder: 'Sit taller and add a slow breath in and out at the end of the turn.' }
+];
+
+const STORE = 'daily-strength-v1';
+let state = { days: {}, sound: true };
+try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.days) state = Object.assign(state, s); } catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const todayKey = () => keyOf(new Date());
+const doneSet = k => new Set(state.days[k] || []);
+function setDone(id, on) {
+  const k = todayKey(), s = doneSet(k);
+  on ? s.add(id) : s.delete(id);
+  state.days[k] = [...s];
+  save(); render();
+}
+
+function doseText(it) {
+  const side = it.sides ? ' each side' : '';
+  if (it.group === 'stretch') return 'Hold ' + it.secs + ' sec' + side + (it.sets > 1 ? ', ' + it.sets + ' times' : '');
+  if (it.kind === 'timed') return it.sets + ' walks × ' + it.secs + ' sec · rest ' + it.rest + ' sec';
+  return it.sets + ' sets × ' + it.reps + ' reps' + (it.sides ? ' each arm' : '') + ' · rest ' + it.rest + ' sec';
+}
+
+function howHTML(it) {
+  return '<p class="why">' + it.why + '</p><ol>' + it.steps.map(s => '<li>' + s + '</li>').join('') + '</ol>' +
+    '<div class="mods"><div><b>Easier</b>' + it.easier + '</div><div><b>Harder</b>' + it.harder + '</div></div>';
+}
+
+function render() {
+  const now = new Date();
+  document.getElementById('today-label').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const done = doneSet(todayKey());
+  for (const g of ['strength', 'stretch']) {
+    const box = document.getElementById('list-' + g);
+    const open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.id));
+    box.innerHTML = ITEMS.filter(i => i.group === g).map(it =>
+      '<div class="item' + (done.has(it.id) ? ' done' : '') + '">' +
+        '<div class="item-row"><button class="check" data-id="' + it.id + '" aria-pressed="' + done.has(it.id) + '" aria-label="Mark ' + it.name + ' done">' + CHECK + '</button>' +
+        '<div><h3>' + it.name + '</h3><p class="dose">' + doseText(it) + '</p></div></div>' +
+        '<details data-id="' + it.id + '"' + (open.has(it.id) ? ' open' : '') + '><summary>How to do it</summary><div class="how">' + howHTML(it) + '</div></details>' +
+      '</div>').join('');
+  }
+  document.getElementById('count').textContent = done.size + ' / ' + ITEMS.length;
+
+  const strip = document.getElementById('strip');
+  let cells = '', full14 = 0;
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(now); d.setDate(now.getDate() - i);
+    const n = (state.days[keyOf(d)] || []).length;
+    if (n >= ITEMS.length) full14++;
+    const cls = (n >= ITEMS.length ? 'full' : n > 0 ? 'part' : '') + (i === 0 ? ' today' : '');
+    cells += '<i class="' + cls + '" title="' + d.toLocaleDateString() + ': ' + n + ' of ' + ITEMS.length + '"></i>';
+  }
+  strip.innerHTML = cells;
+  document.getElementById('total').textContent = full14;
+
+  let streak = 0; const d = new Date(now);
+  if ((state.days[keyOf(d)] || []).length < ITEMS.length) d.setDate(d.getDate() - 1);
+  while ((state.days[keyOf(d)] || []).length >= ITEMS.length) { streak++; d.setDate(d.getDate() - 1); }
+  document.getElementById('streak').textContent = streak;
+  document.getElementById('start-btn').firstChild.textContent = done.size === 0 ? "Start today's routine" : done.size < ITEMS.length ? 'Continue routine' : 'Do it again';
+}
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('.check');
+  if (c) setDone(c.dataset.id, !doneSet(todayKey()).has(c.dataset.id));
+});
+document.getElementById('reset-today').onclick = () => { state.days[todayKey()] = []; save(); render(); };
+const soundBox = document.getElementById('sound');
+soundBox.checked = state.sound !== false;
+soundBox.onchange = () => { state.sound = soundBox.checked; save(); };
+
+/* ---------- sound ---------- */
+let actx = null;
+function beep(freq = 880, dur = 0.18) {
+  if (!state.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+}
+
+/* ---------- guided coach ---------- */
+const ORDER = ITEMS; // strength first, then stretches
+let coach = null, tick = null, wake = null;
+
+function buildRounds(it) {
+  const r = [], sides = it.sides || [null];
+  for (let s = 1; s <= it.sets; s++) {
+    sides.forEach((side, si) => {
+      const label = (it.sets > 1 ? (it.group === 'stretch' ? 'Hold ' : it.kind === 'timed' ? 'Walk ' : 'Set ') + s + ' of ' + it.sets : '') +
+        (side ? (it.sets > 1 ? ' · ' : '') + side : '');
+      r.push({ type: it.kind, secs: it.secs, reps: it.reps, label: label || 'Hold' });
+      if (it.sides && it.group === 'strength' && si < sides.length - 1) r.push({ type: 'switch', secs: 5, label: 'Switch to ' + sides[si + 1].toLowerCase() });
+    });
+    if (s < it.sets && it.rest) r.push({ type: 'rest', secs: it.rest, label: 'Rest' });
+  }
+  return r;
+}
+
+function openCoach() {
+  const done = doneSet(todayKey());
+  let start = ORDER.findIndex(i => !done.has(i.id));
+  if (start < 0) start = 0;
+  coach = { idx: start, rounds: buildRounds(ORDER[start]), r: 0, end: 0, running: false, finished: false };
+  document.getElementById('coach').hidden = false;
+  document.body.style.overflow = 'hidden';
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(w => wake = w).catch(() => {}); } catch (e) {}
+  beep(660, 0.05);
+  drawCoach();
+}
+function closeCoach() {
+  stopTimer(); coach = null;
+  document.getElementById('coach').hidden = true;
+  document.body.style.overflow = '';
+  try { wake && wake.release(); } catch (e) {} wake = null;
+  render();
+}
+function stopTimer() { clearInterval(tick); tick = null; if (coach) coach.running = false; }
+function startTimer(secs) {
+  stopTimer();
+  coach.running = true; coach.end = Date.now() + secs * 1000; coach.lastShown = secs;
+  tick = setInterval(() => {
+    const left = Math.max(0, Math.ceil((coach.end - Date.now()) / 1000));
+    const el = document.getElementById('clock');
+    if (el) el.firstChild.textContent = fmt(left);
+    if (left !== coach.lastShown && left > 0 && left <= 3) beep(660, 0.08);
+    coach.lastShown = left;
+    if (left <= 0) { beep(990, 0.35); stopTimer(); nextRound(); }
+  }, 200);
+}
+const fmt = s => s >= 60 ? Math.floor(s / 60) + ':' + pad(s % 60) : String(s);
+
+function nextRound() {
+  coach.r++;
+  if (coach.r >= coach.rounds.length) { completeItem(); return; }
+  drawCoach();
+  const rd = coach.rounds[coach.r];
+  if (rd.type === 'rest' || rd.type === 'switch') startTimer(rd.secs);
+}
+function completeItem() {
+  const it = ORDER[coach.idx];
+  const k = todayKey(), s = doneSet(k); s.add(it.id); state.days[k] = [...s]; save();
+  goItem(coach.idx + 1);
+}
+function goItem(i) {
+  stopTimer();
+  if (i >= ORDER.length) { coach.finished = true; drawCoach(); beep(784, 0.2); setTimeout(() => beep(1046, 0.4), 220); return; }
+  if (i < 0) i = 0;
+  coach.idx = i; coach.rounds = buildRounds(ORDER[i]); coach.r = 0; coach.finished = false;
+  drawCoach();
+}
+
+function drawCoach() {
+  const box = document.getElementById('coach-in');
+  const doneCount = doneSet(todayKey()).size;
+  if (coach.finished) {
+    box.innerHTML = '<div class="done-panel"><h2>All done</h2><p class="cue">' + doneCount + ' of 10 completed today. Good work. Drink some water.</p>' +
+      '<button class="primary" id="c-close">Back to today</button></div>';
+    document.getElementById('c-close').onclick = closeCoach;
+    return;
+  }
+  const it = ORDER[coach.idx], rd = coach.rounds[coach.r];
+  const pct = Math.round(((coach.idx + coach.r / coach.rounds.length) / ORDER.length) * 100);
+  const isBreak = rd.type === 'rest' || rd.type === 'switch';
+  let big, btn;
+  if (isBreak) {
+    big = '<div class="big" id="clock">' + fmt(rd.secs) + '<small>' + (rd.type === 'rest' ? 'seconds of rest' : 'get ready') + '</small></div>';
+    btn = '<button class="primary" id="c-main">Skip rest</button>';
+  } else if (rd.type === 'reps') {
+    big = '<div class="big">' + rd.reps + '<small>reps, slow and controlled</small></div>';
+    btn = '<button class="primary" id="c-main">Set done</button>';
+  } else {
+    big = '<div class="big" id="clock">' + fmt(coach.running ? Math.max(0, Math.ceil((coach.end - Date.now()) / 1000)) : rd.secs) + '<small>seconds</small></div>';
+    btn = '<button class="primary" id="c-main">' + (coach.running ? 'Pause' : 'Start timer') + '</button>';
+  }
+  const tag = isBreak ? '<span class="tag rest">' + (rd.type === 'rest' ? 'Rest' : 'Switch') + '</span>'
+    : '<span class="tag ' + it.group + '">' + (it.group === 'strength' ? 'Strength' : 'Stretch') + '</span>';
+  box.innerHTML =
+    '<div class="coach-top"><span class="step">' + (coach.idx + 1) + ' of ' + ORDER.length + '</span><button class="ghost" id="c-x">Close</button></div>' +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div style="display:grid;gap:8px">' + tag + '<h2>' + it.name + '</h2><p class="round">' + rd.label + '</p></div>' +
+    big + btn +
+    '<div class="coach-nav"><button class="ghost" id="c-prev"' + (coach.idx === 0 ? ' disabled' : '') + '>Previous</button><button class="ghost" id="c-skip">Skip this one</button></div>' +
+    '<div class="how">' + howHTML(it) + '</div>';
+
+  document.getElementById('c-x').onclick = closeCoach;
+  document.getElementById('c-prev').onclick = () => goItem(coach.idx - 1);
+  document.getElementById('c-skip').onclick = () => goItem(coach.idx + 1);
+  document.getElementById('c-main').onclick = () => {
+    if (isBreak) { stopTimer(); nextRound(); }
+    else if (rd.type === 'reps') { beep(880, 0.1); nextRound(); }
+    else if (coach.running) { const left = Math.ceil((coach.end - Date.now()) / 1000); stopTimer(); rd.secs = left; drawCoach(); }
+    else { startTimer(rd.secs); drawCoach(); }
+  };
+}
+
+document.getElementById('start-btn').onclick = openCoach;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && coach) closeCoach(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && coach && !wake) { try { navigator.wakeLock && navigator.wakeLock.request('screen').then(w => wake = w).catch(() => {}); } catch (e) {} }
+});
+render();
+</script>
